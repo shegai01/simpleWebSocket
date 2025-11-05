@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Monitor</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #eee; padding: 20px; }
+    input, button { padding: 5px; }
+    #log { margin-top: 20px; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>🧠 Real-Time Task Monitor</h1>
+  <input id="taskName" placeholder="Task name" />
+  <button onclick="addTask()">Add Task</button>
+
+  <div id="log"></div>
+
+  <script>
+    const log = document.getElementById("log");
+    const ws = new WebSocket("ws://localhost:8080/ws");
+
+    ws.onmessage = (event) => {
+      log.innerText += event.data + "\n";
+    };
+
+    async function addTask() {
+      const name = document.getElementById("taskName").value || "Unnamed";
+      await fetch("/task", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: Date.now(), name }),
+      });
+    }
+  </script>
+</body>
+</html>
